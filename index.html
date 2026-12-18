@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فجوة: ما ينقصك للوظيفة</title>
+<meta name="claude:search" content="أداة باللغتين العربية والإنجليزية يرفع فيها المستخدم سيرته الذاتية فتقارنها بشروط الوظائف المعلنة في منطقة الباحة. تعرض ما ينقصه للوظيفة التي يختارها، وتقسّم الوظائف إلى مناسبة وينقصها شرط وينقصها أكثر. Job matching, CV gap checker, career tool.">
+<meta name="description" content="ارفع سيرتك الذاتية واعرف ما ينقصك للوظائف المعلنة في منطقة الباحة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#F6F5FB; --card:#FFFFFF; --line:#E4E2EE; --ink:#16161D; --muted:#55556A; --accent:#4338CA; --accent-ink:#312E81; --accent-soft:#EEF0FF; --good:#166534; --good-soft:#E8F5EE; --bad:#9A3412; --bad-soft:#FFF4EC; --mid:#3730A3; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif; line-height: 1.6; }
+html[lang="en"] body { font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 8px; }
+.brand { font-size: 26px; font-weight: 700; color: var(--accent); }
+.top .right { display: flex; align-items: center; gap: 8px; }
+.badge { font-size: 12px; color: var(--muted); background: #EAE8F5; padding: 4px 10px; border-radius: 999px; }
+button { font-family: inherit; cursor: pointer; }
+.btn-ghost { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C7C4DD; background: var(--card); color: var(--accent); font-size: 14px; font-weight: 500; }
+.hero h1 { font-size: clamp(24px, 4.5vw, 34px); line-height: 1.35; margin: 16px 0 8px; }
+.hero p { margin: 0 0 6px; color: var(--muted); }
+.privacy { font-size: 13px; color: var(--good); }
+section.step { margin-top: 28px; }
+section.step > h2 { font-size: 19px; margin: 0 0 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.upload { display: grid; gap: 12px; }
+.drop { border: 2px dashed #C7C4DD; border-radius: 14px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop label { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+.drop input:focus-visible + label { outline: 3px solid #A5B4FC; outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 13px; }
+textarea { width: 100%; min-height: 120px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; resize: vertical; background: #FCFCFE; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { min-height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; }
+.btn.sec { background: var(--card); color: var(--accent); border: 1px solid #C7C4DD; }
+.status { font-size: 14px; margin: 0; }
+.status.ok { color: var(--good); } .status.warn { color: var(--bad); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.field { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+select, input[type=number], input[type=search] { min-height: 46px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--card); width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; }
+.chip.on { background: var(--accent-soft); color: var(--mid); border-color: #A5B4FC; font-weight: 500; }
+.jobList { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; margin-top: 10px; padding: 2px; }
+.jobPick { text-align: start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; min-height: 56px; color: var(--ink); }
+.jobPick.on { border: 2px solid var(--accent); }
+.jt { font-weight: 700; font-size: 14.5px; } .jo { font-size: 12.5px; color: var(--muted); }
+.gapHead h3 { margin: 0; font-size: 20px; } .muted { color: var(--muted); font-size: 13.5px; }
+.summary { font-weight: 700; font-size: 17px; margin: 12px 0; } .summary.bad { color: var(--bad); } .summary.good { color: var(--good); }
+.reqs { padding: 4px 16px; }
+.req { padding: 12px 0; border-bottom: 1px solid #F0EEF6; } .req:last-child { border-bottom: 0; }
+.reqHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.reqGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; font-size: 14px; }
+.reqGrid > div { display: grid; } .lbl { color: var(--muted); font-size: 12.5px; }
+.pill { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.pill.good { background: var(--good-soft); color: var(--good); } .pill.bad { background: var(--bad-soft); color: var(--bad); } .pill.mid { background: var(--accent-soft); color: var(--mid); }
+h4 { margin: 16px 0 8px; font-size: 16px; }
+.tip { background: var(--bad-soft); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; margin-bottom: 8px; font-size: 14px; color: #431407; }
+.tip strong { color: #7C2D12; }
+.note { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; color: var(--mid); }
+.note.good { background: var(--good-soft); color: var(--good); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tab { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 500; }
+.tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.jobsHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.job { display: grid; gap: 6px; align-content: start; }
+.jobTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; } .jobTop h4 { margin: 0; font-size: 15.5px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; } .tag { font-size: 12px; background: #F1F0F5; color: var(--muted); padding: 2px 8px; border-radius: 999px; }
+.why { font-size: 13px; } .why.bad { color: var(--bad); }
+.link { justify-self: start; background: none; border: 0; padding: 6px 0; color: var(--accent); font-size: 13.5px; font-weight: 500; min-height: 36px; text-decoration: underline; }
+.src { font-size: 11.5px; color: #8A8AA0; }
+body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.wrap { max-width: 640px; }
+.screen { display: none; } .screen.on { display: block; }
+.screen > h2 { font-size: 22px; margin: 18px 0 4px; } .stepNo { color: var(--muted); font-size: 13px; margin: 0; }
+.next { width: 100%; margin-top: 18px; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; border: 0; }
+.next[disabled] { opacity: .45; cursor: default; }
+nav.tabbar { position: fixed; inset-inline: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+nav.tabbar div { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+nav.tabbar a { display: grid; justify-items: center; gap: 2px; padding: 10px 2px 12px; color: var(--muted); text-decoration: none; font-size: 12px; min-height: 56px; }
+nav.tabbar a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav.tabbar a.on { color: var(--accent); font-weight: 700; }
+.jobList { max-height: none; }
+footer { margin: 40px 0 30px; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+:focus-visible { outline: 3px solid #A5B4FC; outline-offset: 2px; }
+@media (max-width: 520px) { .reqGrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="brand" data-t="brand">فجوة</span>
+    <div class="right"><span class="badge" data-t="region">منطقة الباحة</span><button class="btn-ghost" id="langBtn" type="button">English</button></div>
+  </header>
+
+  <section class="screen" id="cv">
+    <div class="hero">
+      <h1 data-t="heroTitle"></h1>
+      <p data-t="heroSub"></p>
+      <p class="privacy" data-t="privacy"></p>
+    </div>
+    <h2 data-t="step1"></h2>
+    <div class="card upload">
+      <div class="drop">
+        <input type="file" id="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+        <label for="file" data-t="upload"></label>
+        <span class="hint"><span id="fileName"></span> <span data-t="uploadHint"></span></span>
+      </div>
+      <label class="hint" for="paste" data-t="orPaste"></label>
+      <textarea id="paste" dir="auto" data-ph="pastePh"></textarea>
+      <div class="row"><button class="btn" id="readBtn" type="button" data-t="read"></button><button class="btn sec" id="manualBtn" type="button" data-t="manual"></button></div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card" id="profile" hidden style="margin-top: 12px">
+      <h3 style="margin: 0 0 12px; font-size: 17px" data-t="profile"></h3>
+      <div class="fields">
+        <label class="field"><span data-t="major"></span><select id="majorSel"></select></label>
+        <label class="field"><span data-t="years"></span><input type="number" id="yearsIn" min="0" max="40" inputmode="numeric"></label>
+      </div>
+      <span class="field"><span data-t="skills"></span></span>
+      <span class="hint" data-t="skillsHint"></span>
+      <div class="chips" id="skillChips"></div>
+    </div>
+    <button class="next" id="toTarget" type="button" data-t="next1"></button>
+  </section>
+
+  <section class="screen" id="target">
+    <p class="stepNo" data-t="stepTwo"></p>
+    <h2 data-t="step2"></h2>
+    <label class="hint" for="q" data-t="search"></label>
+    <input type="search" id="q" data-ph="search">
+    <div class="jobList" id="jobList"></div>
+  </section>
+
+  <section class="screen" id="gap">
+    <p class="stepNo" data-t="stepThree"></p>
+    <h2 data-t="gapTitle"></h2>
+    <div id="gapBody"></div>
+    <button class="next" id="toJobs" type="button" data-t="next3"></button>
+  </section>
+
+  <section class="screen" id="jobs-screen">
+    <h2 data-t="step4"></h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="jobsHead">
+      <span class="muted" id="jobCount"></span>
+      <label class="field" id="majorFilterWrap" hidden style="min-width: 220px"><span data-t="filterMajor"></span><select id="majorFilter"></select></label>
+    </div>
+    <div class="jobs" id="jobs"></div>
+  </section>
+
+  <footer><span id="footer"></span><span data-t="disclaimer"></span></footer>
+</div>
+<nav class="tabbar" aria-label="Fajwa"><div>
+  <a href="#cv" data-nav="cv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span data-t="navCv"></span></a>
+  <a href="#target" data-nav="target"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-t="navTarget"></span></a>
+  <a href="#gap" data-nav="gap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h6M14 12h6M10 8l-2 4 2 4M14 8l2 4-2 4"/></svg><span data-t="navGap"></span></a>
+  <a href="#jobs" data-nav="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2"/></svg><span data-t="navJobs"></span></a>
+</div></nav>
+<script>
+// بيانات فجوة: التخصصات والمهارات والوظائف (تُحدَّث يدويًا)
+window.FAJWA_DATA = {
+  updated: '2026-12-18',
+  majors: [
+    { id: 'english', ar: 'اللغة الإنجليزية', en: 'English', kw: ['اللغة الإنجليزية','لغة إنجليزية','اللغة الانجليزية','لغة انجليزية','english language','b.a. in english','bachelor of english','english literature'] },
+    { id: 'business', ar: 'إدارة الأعمال', en: 'Business Administration', kw: ['إدارة الأعمال','ادارة الاعمال','إدارة اعمال','business administration','bba'] },
+    { id: 'hr', ar: 'الموارد البشرية', en: 'Human Resources', kw: ['بكالوريوس موارد بشرية','تخصص الموارد البشرية','إدارة الموارد البشرية','human resource management','bachelor of human resources'] },
+    { id: 'accounting', ar: 'المحاسبة', en: 'Accounting', kw: ['محاسبة','accounting'] },
+    { id: 'marketing', ar: 'التسويق', en: 'Marketing', kw: ['بكالوريوس تسويق','تخصص التسويق','bachelor of marketing','marketing major'] },
+    { id: 'mis', ar: 'نظم المعلومات الإدارية', en: 'Management Information Systems', kw: ['نظم المعلومات الإدارية','نظم معلومات','information systems'] },
+    { id: 'cs', ar: 'علوم الحاسب', en: 'Computer Science', kw: ['علوم الحاسب','علوم حاسب','computer science','هندسة البرمجيات','software engineering'] },
+    { id: 'secretarial', ar: 'السكرتارية', en: 'Secretarial Studies', kw: ['سكرتارية','secretarial'] },
+    { id: 'education_admin', ar: 'الإدارة التربوية', en: 'Educational Administration', kw: ['إدارة تعليمية','الإدارة التربوية','إدارة التعليم','educational administration'] },
+    { id: 'early_childhood', ar: 'رياض الأطفال', en: 'Early Childhood', kw: ['رياض أطفال','رياض الأطفال','طفولة مبكرة','early childhood','kindergarten'] },
+    { id: 'sociology', ar: 'علم الاجتماع والخدمة الاجتماعية', en: 'Sociology / Social Work', kw: ['علم الاجتماع','خدمة اجتماعية','الخدمة الاجتماعية','sociology','social work'] },
+    { id: 'design', ar: 'التصميم والفنون', en: 'Design / Arts', kw: ['تصميم جرافيك','التصميم الجرافيكي','وسائط رقمية','graphic design','fine arts','photography degree'] },
+    { id: 'civil', ar: 'الهندسة المدنية', en: 'Civil Engineering', kw: ['هندسة مدنية','الهندسة المدنية','civil engineering'] },
+    { id: 'electrical', ar: 'الكهرباء والإلكترونيات', en: 'Electrical / Electronics', kw: ['هندسة كهربائية','كهرباء','electrical','electronics'] },
+    { id: 'mechanical', ar: 'الميكانيكا والتكييف', en: 'Mechanical / HVAC', kw: ['هندسة ميكانيكية','ميكانيكا','تكييف','mechanical','hvac'] },
+    { id: 'safety', ar: 'السلامة والصحة المهنية', en: 'Occupational Health & Safety', kw: ['سلامة وصحة مهنية','السلامة والصحة المهنية','occupational health','safety'] },
+    { id: 'dentistry', ar: 'طب الأسنان', en: 'Dentistry', kw: ['طب الأسنان','طب اسنان','dentistry','dental'] },
+    { id: 'nursing', ar: 'التمريض', en: 'Nursing', kw: ['تمريض','nursing'] },
+    { id: 'nutrition', ar: 'التغذية', en: 'Nutrition', kw: ['تغذية','nutrition','dietetics'] },
+    { id: 'other', ar: 'تخصص آخر', en: 'Other', kw: [] }
+  ],
+  skills: [
+    { id: 'office', ar: 'الحاسب وبرامج الأوفيس', en: 'Computer & MS Office', kw: ['أوفيس','اوفيس','office','word','excel','powerpoint','وورد','إكسل','اكسل','بوربوينت','الحاسب','الحاسوب','computer','mos','icdl'] },
+    { id: 'english', ar: 'اللغة الإنجليزية', en: 'English', kw: ['english','الإنجليزية','الانجليزية','إنجليزي','انجليزي','ielts','toefl'] },
+    { id: 'communication', ar: 'التواصل', en: 'Communication', kw: ['تواصل','التواصل','مهارات الاتصال','communication'] },
+    { id: 'customer', ar: 'خدمة العملاء', en: 'Customer service', kw: ['خدمة العملاء','العملاء','customer'] },
+    { id: 'reports', ar: 'كتابة التقارير والتوثيق', en: 'Reports & documentation', kw: ['تقارير','تقرير','توثيق','report','documentation'] },
+    { id: 'hr', ar: 'الموارد البشرية', en: 'Human resources', kw: ['موارد بشرية','الموارد البشرية','human resources','hr','recruitment','توظيف'] },
+    { id: 'procurement', ar: 'المشتريات', en: 'Procurement', kw: ['مشتريات','المشتريات','procurement','purchasing'] },
+    { id: 'reception', ar: 'الاستقبال والسكرتارية', en: 'Reception & secretarial', kw: ['استقبال','سنترال','سكرتارية','reception','switchboard','secretar'] },
+    { id: 'organization', ar: 'التنظيم وإدارة الوقت', en: 'Organization & time management', kw: ['تنظيم','إدارة الوقت','ادارة الوقت','organiz','time management'] },
+    { id: 'sales', ar: 'المبيعات', en: 'Sales', kw: ['مبيعات','المبيعات','sales'] },
+    { id: 'data_entry', ar: 'إدخال البيانات', en: 'Data entry', kw: ['إدخال البيانات','ادخال البيانات','data entry'] },
+    { id: 'design', ar: 'التصميم (Canva وغيره)', en: 'Design (Canva etc.)', kw: ['canva','كانفا','photoshop','فوتوشوب','illustrator','تصميم','design'] },
+    { id: 'photography', ar: 'التصوير', en: 'Photography', kw: ['تصوير','photograph','camera'] },
+    { id: 'drawings', ar: 'قراءة المخططات', en: 'Reading drawings', kw: ['مخططات','autocad','أوتوكاد','drawings'] },
+    { id: 'driving', ar: 'رخصة قيادة', en: 'Driving licence', kw: ['رخصة قيادة','driving licen','driver\'s licen'] },
+    { id: 'translation', ar: 'الترجمة', en: 'Translation', kw: ['ترجمة','الترجمة','translation','translator'] },
+    { id: 'teaching', ar: 'التدريس', en: 'Teaching', kw: ['تدريس','معلم','معلمة','teaching','teacher'] }
+  ],
+  // majors: [] = لا يشترط تخصصًا محددًا. exp = أقل سنوات خبرة مطلوبة (0 = لا يشترط أو غير مذكور)
+  jobs: [
+    { id: 1, ar: 'أخصائي صحة وسلامة مهنية', en: 'Occupational health & safety specialist', org_ar: 'شلفا لإدارة المرافق', org_en: 'Shalfa Facilities Management', salary: '8,500–10,000', majors: ['safety'], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 2, ar: 'أخصائي صحة وسلامة مهنية', en: 'Occupational health & safety specialist', org_ar: 'شلفا لإدارة المرافق', org_en: 'Shalfa Facilities Management', salary: '15,000–17,000', majors: ['safety'], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 3, ar: 'إطفائي', en: 'Firefighter', org_ar: 'شلفا لإدارة المرافق', org_en: 'Shalfa Facilities Management', salary: '8,000–10,000', majors: [], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 4, ar: 'مهندس مدني', en: 'Civil engineer', org_ar: 'زهران للصيانة والتشغيل', org_en: 'Zahran Maintenance & Operations', salary: '8,400', majors: ['civil'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 5, ar: 'فني تدفئة وتهوية وتكييف', en: 'HVAC technician', org_ar: 'زهران للصيانة والتشغيل', org_en: 'Zahran Maintenance & Operations', salary: '5,500', majors: ['mechanical'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 6, ar: 'فني لوحات تحكم محطة مياه وصرف', en: 'Water station control panel technician', org_ar: 'زهران للصيانة والتشغيل', org_en: 'Zahran Maintenance & Operations', salary: '5,500', majors: ['electrical'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 7, ar: 'فني تدفئة وتهوية وتكييف', en: 'HVAC technician', org_ar: 'زهران للصيانة والتشغيل', org_en: 'Zahran Maintenance & Operations', salary: '5,500', majors: ['mechanical'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 8, ar: 'مدير إدارة مشاريع', en: 'Project management director', org_ar: 'مؤسسة أتراك التجارية', org_en: 'Atrak Trading Est.', salary: '8,400–8,750', majors: [], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 9, ar: 'فني ميكانيكي محركات', en: 'Engine mechanic', org_ar: 'زهران للصيانة والتشغيل', org_en: 'Zahran Maintenance & Operations', salary: '5,500', majors: ['mechanical'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 10, ar: 'فني نظم حاسب آلي', en: 'Computer systems technician', org_ar: 'مؤسسة أتراك التجارية', org_en: 'Atrak Trading Est.', salary: '5,000', majors: ['cs'], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 11, ar: 'فني أجهزة إلكترونية', en: 'Electronics technician', org_ar: 'مؤسسة أتراك التجارية', org_en: 'Atrak Trading Est.', salary: '5,000–6,000', majors: ['electrical'], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 12, ar: 'معلمة رياض أطفال', en: 'Kindergarten teacher', org_ar: 'مركز كنان المستقبل للضيافة', org_en: 'Kanan Al-Mustaqbal Daycare', salary: '4,000', majors: ['early_childhood'], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 13, ar: 'فني كهربائي تمديدات', en: 'Electrical wiring technician', org_ar: 'مقاولات سعيد بخروش الغامدي', org_en: 'Saeed Bakhroush Al-Ghamdi Contracting', salary: '5,000–5,500', majors: ['electrical'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 14, ar: 'شيف بيتزا', en: 'Pizza chef', org_ar: 'مطعم إيتن', org_en: 'Eaten Restaurant', salary: '', majors: [], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 15, ar: 'مشرف صيانة', en: 'Maintenance supervisor', org_ar: 'مقاولات الوجنة', org_en: 'Al-Wajna Contracting', salary: '4,500–5,000', majors: [], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 16, ar: 'مشرف صحة وسلامة مهنية', en: 'Occupational health & safety supervisor', org_ar: 'مقاولات خالد سالم الأحمدي', org_en: 'Khalid Salem Al-Ahmadi Contracting', salary: '5,000', majors: ['safety'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 17, ar: 'مهندس سلامة وصحة مهنية', en: 'Safety engineer', org_ar: 'مقاولات خالد سالم الأحمدي', org_en: 'Khalid Salem Al-Ahmadi Contracting', salary: '8,600', majors: ['safety'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 18, ar: 'مراقب خدمات عامة', en: 'General services supervisor', org_ar: 'عبدالرحمن العثمان وشريكه', org_en: 'Abdulrahman Al-Othman & Partner', salary: '5,000–7,000', majors: [], exp: 2, skills: [], src: 'صبار / Sabbar' },
+    { id: 19, ar: 'مسؤولة رعاية أطفال', en: 'Childcare officer', org_ar: 'مركز كنان المستقبل للضيافة', org_en: 'Kanan Al-Mustaqbal Daycare', salary: '4,000–4,050', majors: [], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 20, ar: 'طبيب أسنان عام', en: 'General dentist', org_ar: 'مجمع الابتسامة الثلجي', org_en: 'Al-Ibtisama Al-Thalji Dental Complex', salary: '9,000', majors: ['dentistry'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 21, ar: 'معالج صحة فم وأسنان', en: 'Oral health therapist', org_ar: 'أفراس للتجارة والمقاولات', org_en: 'Afras Trading & Contracting', salary: '5,700', majors: ['dentistry'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 22, ar: 'كاتب استقبال مرضى', en: 'Patient receptionist', org_ar: 'مركز نجوم البشائر للأسنان', org_en: 'Nujoom Al-Bashaer Dental Center', salary: '4,000', majors: [], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 23, ar: 'طبيب أسنان عام', en: 'General dentist', org_ar: 'مركز نجوم البشائر للأسنان', org_en: 'Nujoom Al-Bashaer Dental Center', salary: '9,000', majors: ['dentistry'], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 24, ar: 'مراقب حركة مركبات', en: 'Vehicle traffic monitor', org_ar: 'الوطنية لمواقف مشاريع مكة', org_en: 'National Parking Co. for Makkah Projects', salary: '4,000', majors: [], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 25, ar: 'بائع', en: 'Salesperson', org_ar: 'باجا', org_en: 'Baja', salary: '4,250', majors: [], exp: 0, skills: [], src: 'صبار / Sabbar' },
+    { id: 26, ar: 'فني أنظمة إنذار وإطفاء', en: 'Fire alarm systems technician', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '', majors: [], exp: 1, skills: ['driving'], src: 'زلوم / Zallom' },
+    { id: 27, ar: 'مدخل بيانات', en: 'Data entry clerk', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '', majors: [], exp: 0, skills: ['office'], src: 'زلوم / Zallom' },
+    { id: 28, ar: 'موظفة خدمة عملاء ومبيعات', en: 'Customer service & sales (women)', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '', majors: [], exp: 0, skills: ['communication', 'customer'], src: 'زلوم / Zallom' },
+    { id: 29, ar: 'مهندس تشطيبات', en: 'Finishing engineer', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '', majors: ['civil'], exp: 0, skills: ['drawings', 'organization'], src: 'زلوم / Zallom' },
+    { id: 30, ar: 'مهندس تبريد وتكييف', en: 'HVAC engineer', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '', majors: ['mechanical'], exp: 5, skills: [], src: 'زلوم / Zallom' },
+    { id: 31, ar: 'مسؤولة دعم إداري', en: 'Administrative support officer (women)', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '', majors: [], exp: 2, skills: ['hr', 'procurement'], src: 'زلوم / Zallom' },
+    { id: 32, ar: 'مصور فوتوغرافي', en: 'Photographer', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '5,000+', majors: ['design'], exp: 0, skills: ['photography', 'reports', 'office'], src: 'زلوم / Zallom' },
+    { id: 33, ar: 'أخصائي تغذية', en: 'Dietitian', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '6,000–7,000', majors: ['nutrition'], exp: 0, skills: ['reports'], src: 'زلوم / Zallom' },
+    { id: 34, ar: 'معد وجبات سريعة', en: 'Fast food cook', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '4,000+', majors: [], exp: 0, skills: [], src: 'زلوم / Zallom' },
+    { id: 35, ar: 'فني صيانة آلات كهربائية', en: 'Electrical machinery technician', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '4,000–6,000', majors: ['electrical'], exp: 0, skills: [], src: 'زلوم / Zallom' },
+    { id: 36, ar: 'كهربائي مباني', en: 'Building electrician', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '', majors: ['electrical'], exp: 0, skills: ['office'], src: 'زلوم / Zallom' },
+    { id: 37, ar: 'مأمورة سنترال', en: 'Switchboard operator (women)', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '4,000+', majors: [], exp: 2, skills: ['reception'], src: 'زلوم / Zallom' },
+    { id: 38, ar: 'فني كهربائي', en: 'Electrician', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '', majors: ['electrical'], exp: 3, skills: [], src: 'زلوم / Zallom' },
+    { id: 39, ar: 'أخصائي تمريض', en: 'Nursing specialist', org_ar: 'غير مذكور', org_en: 'Not stated', salary: '4,000+', majors: ['nursing'], exp: 0, skills: [], src: 'زلوم / Zallom' },
+    { id: 40, ar: 'وكيلة كلية لشؤون الطالبات', en: 'College vice dean for student affairs', org_ar: 'كلية الباحة الأهلية للعلوم', org_en: 'Al-Baha Private College of Sciences', salary: '', majors: ['education_admin'], exp: 3, skills: ['office'], src: 'كلية الباحة الأهلية / Al-Baha Private College' },
+    { id: 41, ar: 'سكرتير تنفيذي', en: 'Executive secretary', org_ar: 'كلية الباحة الأهلية للعلوم', org_en: 'Al-Baha Private College of Sciences', salary: '', majors: ['business', 'secretarial'], exp: 3, skills: ['office'], src: 'كلية الباحة الأهلية / Al-Baha Private College' },
+    { id: 42, ar: 'محاسب', en: 'Accountant', org_ar: 'كلية الباحة الأهلية للعلوم', org_en: 'Al-Baha Private College of Sciences', salary: '', majors: ['accounting'], exp: 3, skills: ['office'], src: 'كلية الباحة الأهلية / Al-Baha Private College' },
+    { id: 43, ar: 'محاسب', en: 'Accountant', org_ar: 'جمعية البر الخيرية بالباحة', org_en: 'Al-Bir Charity Society, Al-Baha', salary: '', majors: ['accounting'], exp: 0, skills: [], src: 'جمعية البر بالباحة / Al-Bir Society' },
+    { id: 44, ar: 'مدير تنفيذي', en: 'Executive manager', org_ar: 'جمعية البر الخيرية بالباحة', org_en: 'Al-Bir Charity Society, Al-Baha', salary: '', majors: [], exp: 0, skills: [], src: 'جمعية البر بالباحة / Al-Bir Society' },
+    { id: 45, ar: 'محاسب', en: 'Accountant', org_ar: 'جمعية البر الخيرية بالباحة', org_en: 'Al-Bir Charity Society, Al-Baha', salary: '', majors: ['accounting'], exp: 0, skills: [], src: 'جمعية البر بالباحة / Al-Bir Society' },
+    { id: 46, ar: 'مسؤول موارد بشرية', en: 'HR officer', org_ar: 'جمعية البر الخيرية بالباحة', org_en: 'Al-Bir Charity Society, Al-Baha', salary: '', majors: ['business', 'hr'], exp: 0, skills: ['office'], src: 'جمعية البر بالباحة / Al-Bir Society' },
+    { id: 47, ar: 'تسويق واستثمار', en: 'Marketing & investment', org_ar: 'جمعية البر الخيرية بالباحة', org_en: 'Al-Bir Charity Society, Al-Baha', salary: '', majors: ['business', 'marketing'], exp: 0, skills: ['office'], src: 'جمعية البر بالباحة / Al-Bir Society' },
+    { id: 48, ar: 'سائق معقب', en: 'Driver / liaison', org_ar: 'جمعية البر الخيرية بالباحة', org_en: 'Al-Bir Charity Society, Al-Baha', salary: '', majors: [], exp: 0, skills: ['driving'], src: 'جمعية البر بالباحة / Al-Bir Society' },
+    { id: 49, ar: 'باحث اجتماعي', en: 'Social researcher', org_ar: 'جمعية البر الخيرية بالباحة', org_en: 'Al-Bir Charity Society, Al-Baha', salary: '', majors: ['sociology'], exp: 0, skills: ['office'], src: 'جمعية البر بالباحة / Al-Bir Society' }
+  ]
+};
+
+</script>
+<script>
+const arYears = (n) => n === 1 ? 'سنة واحدة' : n === 2 ? 'سنتان' : (n > 2 && n < 11) ? `${n} سنوات` : `${n} سنة`;
+window.FAJWA_I18N = {
+  ar: {
+    dir: 'rtl', other: 'English', brand: 'فجوة', region: 'منطقة الباحة',
+    heroTitle: 'ارفع سيرتك الذاتية، واعرف ما ينقصك للوظيفة التي تريدها',
+    heroSub: 'نقارن سيرتك بشروط الوظائف المعلنة في منطقة الباحة، ونعرض لك الوظائف التي تناسبك الآن.',
+    privacy: 'تُقرأ السيرة داخل متصفحك فقط، ولا تُرسل إلى أي خادم.',
+    step1: 'سيرتك الذاتية', next1: 'التالي: اختر الوظيفة التي تريدها', next3: 'الوظائف المتاحة لك', stepTwo: 'الخطوة ٢ من ٣', stepThree: 'الخطوة ٣ من ٣', navCv: 'سيرتي', navTarget: 'الوظيفة', navGap: 'ما ينقصني', navJobs: 'الوظائف', toPick: 'اختر وظيفة', upload: 'اختيار ملف السيرة', uploadHint: 'PDF أو Word (docx) أو نص',
+    orPaste: 'أو الصق نص السيرة هنا', pastePh: 'الصق نص سيرتك الذاتية…', read: 'قراءة السيرة', manual: 'إدخال البيانات يدويًّا',
+    reading: 'جارٍ قراءة السيرة…', readOk: 'تمت قراءة السيرة. راجع البيانات وعدّلها إن لزم.',
+    readEmpty: 'لم نستخرج نصًّا من الملف. إن كانت السيرة صورة ممسوحة، الصق نصها أو أدخل بياناتك يدويًّا.',
+    readFail: 'تعذّرت قراءة الملف. الصق نص السيرة أو أدخل بياناتك يدويًّا.',
+    profile: 'بياناتك', major: 'التخصص', years: 'سنوات الخبرة', skills: 'المهارات',
+    skillsHint: 'اضغط على المهارة لإضافتها أو إزالتها.',
+    step2: 'ما الوظيفة التي تريدها؟', pickJob: 'اختر وظيفة', search: 'ابحث عن مسمى وظيفي',
+    gapTitle: 'ما ينقصك لهذه الوظيفة', needs: 'تطلب الوظيفة', youHave: 'لديك', met: 'مستوفى', notMet: 'غير مستوفى',
+    allMet: 'تستوفي كل الشروط المذكورة في الإعلان. تقدّم الآن.',
+    noReqs: 'لم يذكر الإعلان شروطًا محددة، فاقرأ الإعلان الأصلي قبل التقدم.',
+    summary: (m, n) => n === 0 ? 'تستوفي كل الشروط المذكورة' : `تستوفي ${m - n} من ${m} شروط`,
+    howTo: 'كيف تسدّ الفجوة', step4: 'الوظائف المتاحة لك',
+    tabs: { fit: 'مناسبة لك', one: 'ينقصك شرط', more: 'ينقصك أكثر', all: 'كل الوظائف' },
+    filterMajor: 'تصفية حسب التخصص', anyMajor: 'كل التخصصات',
+    salary: 'الراتب', sar: 'ريال', noSalary: 'الراتب غير مذكور', src: 'المصدر',
+    noExp: 'لا يشترط خبرة', expN: (n) => `خبرة ${arYears(n)}`,
+    anyMajorReq: 'لا يشترط تخصصًا', none: 'لا يوجد', yearsShort: (n) => n === 0 ? 'بلا خبرة' : arYears(n),
+    missing: 'ينقصك', unstated: 'لم يذكر الإعلان شروطًا',
+    reqMajor: 'التخصص', reqExp: 'الخبرة',
+    adviceMajor: (m) => `تطلب الوظيفة تخصص ${m}. دبلوم قصير في المجال قد يقرّبك منها، أو ركّز على وظائف لا تشترط تخصصًا.`,
+    adviceExp: (n, y) => `تطلب خبرة ${arYears(n)}، ولديك ${y}. ابدأ بوظيفة لا تشترط خبرة أو ببرنامج تدريب على رأس العمل مثل «تمهير».`,
+    pickFirst: 'اختر وظيفة لترى ما ينقصك.',
+    needCv: 'ابدأ برفع سيرتك أو أدخل بياناتك في الخطوة الأولى.',
+    count: (n) => `${n} وظيفة`,
+    footer: (d, n) => `البيانات: ${n} إعلانًا منشورًا في منطقة الباحة (صبار، زلوم، كلية الباحة الأهلية للعلوم، جمعية البر الخيرية بالباحة)، آخر تحديث ${d}. الشروط كما وردت في الإعلانات، والتخصص المطلوب لبعض الوظائف مستنتج من المسمى الوظيفي.`,
+    disclaimer: 'النتائج إرشادية، والقرار النهائي لجهة التوظيف.'
+  },
+  en: {
+    dir: 'ltr', other: 'العربية', brand: 'Fajwa', region: 'Al-Baha region',
+    heroTitle: 'Upload your CV and see what you need for the job you want',
+    heroSub: 'We compare your CV with the requirements of jobs advertised in the Al-Baha region, and show the jobs that fit you now.',
+    privacy: 'Your CV is read inside your browser only and is never sent to a server.',
+    step1: 'Your CV', next1: 'Next: choose the job you want', next3: 'Jobs open to you', stepTwo: 'Step 2 of 3', stepThree: 'Step 3 of 3', navCv: 'My CV', navTarget: 'Job', navGap: 'What I need', navJobs: 'Jobs', toPick: 'Choose a job', upload: 'Choose your CV file', uploadHint: 'PDF, Word (docx) or text',
+    orPaste: 'Or paste your CV text here', pastePh: 'Paste the text of your CV…', read: 'Read CV', manual: 'Enter details by hand',
+    reading: 'Reading your CV…', readOk: 'CV read. Check the details below and correct them if needed.',
+    readEmpty: 'No text found in the file. If your CV is a scanned image, paste its text or enter your details by hand.',
+    readFail: 'Could not read the file. Paste your CV text or enter your details by hand.',
+    profile: 'Your details', major: 'Major', years: 'Years of experience', skills: 'Skills',
+    skillsHint: 'Tap a skill to add or remove it.',
+    step2: 'Which job do you want?', pickJob: 'Choose a job', search: 'Search job titles',
+    gapTitle: 'What you need for this job', needs: 'The job requires', youHave: 'You have', met: 'Met', notMet: 'Not met',
+    allMet: 'You meet every requirement in the ad. Apply now.',
+    noReqs: 'The ad lists no specific requirements, so read the original ad before applying.',
+    summary: (m, n) => n === 0 ? 'You meet every stated requirement' : `You meet ${m - n} of ${m} requirements`,
+    howTo: 'How to close the gap', step4: 'Jobs open to you',
+    tabs: { fit: 'Good fit', one: '1 missing', more: 'Several missing', all: 'All jobs' },
+    filterMajor: 'Filter by major', anyMajor: 'All majors',
+    salary: 'Salary', sar: 'SAR', noSalary: 'Salary not stated', src: 'Source',
+    noExp: 'No experience required', expN: (n) => `${n} year${n > 1 ? 's' : ''} of experience`,
+    anyMajorReq: 'Any major', none: 'None', yearsShort: (n) => n === 0 ? 'no experience' : `${n} year${n > 1 ? 's' : ''}`,
+    missing: 'Missing', unstated: 'The ad lists no requirements',
+    reqMajor: 'Major', reqExp: 'Experience',
+    adviceMajor: (m) => `This job asks for a degree in ${m}. A short diploma in the field can help, or focus on jobs open to any major.`,
+    adviceExp: (n, y) => `It asks for ${n} year${n > 1 ? 's' : ''} of experience and you have ${y}. Start with a job that needs no experience, or an on-the-job training program such as Tamheer.`,
+    pickFirst: 'Choose a job to see what you need.',
+    needCv: 'Start by uploading your CV or entering your details in step 1.',
+    count: (n) => `${n} job${n === 1 ? '' : 's'}`,
+    footer: (d, n) => `Data: ${n} ads published in the Al-Baha region (Sabbar, Zallom, Al-Baha Private College of Sciences, Al-Bir Charity Society). Last updated ${d}. Requirements are as stated in the ads; for some jobs the required major is inferred from the job title.`,
+    disclaimer: 'Results are guidance only; the employer makes the final decision.'
+  },
+  advice: {
+    office: { ar: 'احصل على شهادة Microsoft Office Specialist أو دورة معتمدة في برامج الأوفيس.', en: 'Earn a Microsoft Office Specialist certificate or an accredited Office course.' },
+    english: { ar: 'ارفع مستواك في الإنجليزية واذكر نتيجة اختبار معتمد مثل IELTS أو STEP.', en: 'Improve your English and list a recognised test score such as IELTS or STEP.' },
+    communication: { ar: 'اذكر في سيرتك مواقف تواصلت فيها مع جمهور أو فريق، أو خذ دورة في مهارات الاتصال.', en: 'Add examples of working with people or teams to your CV, or take a communication course.' },
+    customer: { ar: 'خذ دورة قصيرة في خدمة العملاء، أو تطوّع في الاستقبال والفعاليات.', en: 'Take a short customer service course, or volunteer at reception desks and events.' },
+    reports: { ar: 'تدرّب على كتابة التقارير الإدارية، وأضف نموذجًا منها إلى ملف أعمالك.', en: 'Practise writing administrative reports and add a sample to your portfolio.' },
+    hr: { ar: 'خذ دورة في أساسيات الموارد البشرية، أو تدريبًا على رأس العمل في قسم موارد بشرية.', en: 'Take an HR fundamentals course, or on-the-job training in an HR department.' },
+    procurement: { ar: 'خذ دورة في أساسيات المشتريات وإدارة المخزون.', en: 'Take a course in procurement and inventory basics.' },
+    reception: { ar: 'تدرّب في الاستقبال والسكرتارية، أو تطوّع في مكتب استقبال.', en: 'Train in reception and secretarial work, or volunteer at a front desk.' },
+    organization: { ar: 'خذ دورة في إدارة الوقت والتنظيم، واذكر أمثلة عملية عليها في سيرتك.', en: 'Take a time management course and add practical examples to your CV.' },
+    sales: { ar: 'اكتسب خبرة قصيرة في البيع، أو خذ دورة في مهارات البيع.', en: 'Get some short sales experience, or take a sales skills course.' },
+    data_entry: { ar: 'تدرّب على إدخال البيانات في Excel، واذكر سرعتك ودقتك.', en: 'Practise data entry in Excel and state your speed and accuracy.' },
+    design: { ar: 'أضف أعمالك في Canva أو أدوات التصميم إلى ملف أعمالك.', en: 'Add your Canva or design work to a portfolio.' },
+    photography: { ar: 'جهّز ملف أعمال يضم صورك.', en: 'Prepare a portfolio of your photographs.' },
+    drawings: { ar: 'خذ دورة في قراءة المخططات وبرنامج AutoCAD.', en: 'Take a course in reading drawings and AutoCAD.' },
+    driving: { ar: 'استخرج رخصة قيادة سارية.', en: 'Get a valid driving licence.' },
+    translation: { ar: 'أضف نماذج من ترجماتك إلى ملف أعمالك.', en: 'Add translation samples to your portfolio.' },
+    teaching: { ar: 'اكتسب خبرة تدريس عبر التطوع أو التدريب الميداني.', en: 'Gain teaching experience through volunteering or practicum.' }
+  }
+};
+
+</script>
+<script>
+// قراءة نص السيرة ومطابقته مع الوظائف — كل شيء يعمل داخل المتصفح
+(function (root) {
+  function norm(t) {
+    return (' ' + String(t || '') + ' ').toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, '')          // تشكيل وتطويل
+      .replace(/[إأآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/\s+/g, ' ');
+  }
+  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function has(text, kw) {
+    const k = norm(kw).trim();
+    if (/^[a-z .'+]+$/.test(k)) {
+      const right = k.length < 4 ? '(?![a-z])' : '';
+      return new RegExp('(^|[^a-z])' + esc(k) + right).test(text);
+    }
+    return text.indexOf(k) !== -1;
+  }
+  const DEGREE = /(بكالوريوس|بكلوريوس|ليسانس|دبلوم|تخصص|ماجستير|bachelor|b\.a|b\.sc|bsc|degree|diploma|major|master)/g;
+
+  function parseCv(raw, data) {
+    const t = norm(raw);
+    // التخصص: أقرب تخصص يأتي بعد كلمة مثل «بكالوريوس» أو «تخصص»
+    const degreeAt = [];
+    let d; DEGREE.lastIndex = 0;
+    while ((d = DEGREE.exec(t))) degreeAt.push(d.index);
+    let major = null, bestDist = Infinity, firstAt = Infinity, firstMajor = null;
+    data.majors.forEach((m) => {
+      m.kw.forEach((k) => {
+        const kk = norm(k).trim();
+        let i = t.indexOf(kk);
+        while (i !== -1) {
+          if (i < firstAt) { firstAt = i; firstMajor = m.id; }
+          degreeAt.forEach((p) => { const dist = i - p; if (dist >= 0 && dist < 90 && dist < bestDist) { bestDist = dist; major = m.id; } });
+          i = t.indexOf(kk, i + 1);
+        }
+      });
+    });
+    if (!major) major = firstMajor;
+    const skills = data.skills.filter((s) => s.kw.some((k) => has(t, k))).map((s) => s.id);
+    // سنوات الخبرة: أكبر رقم يسبق "سنة/سنوات/years" مع ذكر الخبرة
+    let years = 0;
+    const re = /(\d{1,2})\s*\+?\s*(سنه|سنوات|سنين|عام|اعوام|years?|yrs?)/g;
+    let m;
+    while ((m = re.exec(t))) { const n = +m[1]; if (n <= 40 && n > years) years = n; }
+    if (/(سنتين|سنتان|two years)/.test(t) && years < 2) years = 2;
+    if (!/(خبره|experience|عملت|موظف|work)/.test(t)) years = 0;
+    return { major: major || 'other', years, skills };
+  }
+
+  function evaluate(job, p) {
+    const reqs = [];
+    if (job.majors.length) reqs.push({ kind: 'major', need: job.majors, met: job.majors.indexOf(p.major) !== -1 });
+    if (job.exp > 0) reqs.push({ kind: 'exp', need: job.exp, met: p.years >= job.exp });
+    job.skills.forEach((s) => reqs.push({ kind: 'skill', need: s, met: p.skills.indexOf(s) !== -1 }));
+    const missing = reqs.filter((r) => !r.met).length;
+    return { reqs, missing, tier: missing === 0 ? 'fit' : missing === 1 ? 'one' : 'more', stated: reqs.length };
+  }
+
+  const api = { norm, parseCv, evaluate };
+  if (typeof module !== 'undefined') module.exports = api; else root.FajwaMatch = api;
+})(this);
+
+</script>
+<script>
+(function () {
+  const D = window.FAJWA_DATA, I = window.FAJWA_I18N, M = window.FajwaMatch;
+  const st = { lang: 'ar', profile: null, jobId: null, tab: 'fit', q: '', majorFilter: '' };
+  try { const l = localStorage.getItem('fajwa-lang'); if (l === 'en' || l === 'ar') st.lang = l; } catch (e) {}
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const T = () => I[st.lang];
+  const L = (o) => o[st.lang];
+  const majorName = (id) => { const m = D.majors.find((x) => x.id === id); return m ? L(m) : id; };
+  const skillName = (id) => { const s = D.skills.find((x) => x.id === id); return s ? L(s) : id; };
+  const jobTitle = (j) => st.lang === 'ar' ? j.ar : j.en;
+  const jobOrg = (j) => st.lang === 'ar' ? j.org_ar : j.org_en;
+  const salary = (j) => j.salary ? `${j.salary} ${T().sar}` : T().noSalary;
+  const join = (arr) => arr.join(st.lang === 'ar' ? ' أو ' : ' or ');
+
+  // ---------- static text ----------
+  function applyLang() {
+    const t = T();
+    document.documentElement.lang = st.lang; document.documentElement.dir = t.dir;
+    document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t[n.dataset.t]; });
+    document.querySelectorAll('[data-ph]').forEach((n) => { n.placeholder = t[n.dataset.ph]; });
+    $('#langBtn').textContent = t.other;
+    $('#footer').textContent = t.footer(D.updated, D.jobs.length);
+    showStatus();
+    document.title = st.lang === 'ar' ? 'فجوة: ما ينقصك للوظيفة' : 'Fajwa: what you need for the job';
+    renderAll();
+  }
+
+  // ---------- CV reading ----------
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  async function pdfText(buf) {
+    if (!window.pdfjsLib) {
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    let out = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const c = await (await pdf.getPage(i)).getTextContent();
+      out += c.items.map((x) => x.str).join(' ') + '\n';
+    }
+    return out;
+  }
+  async function docxText(buf) {
+    if (!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+    return (await window.mammoth.extractRawText({ arrayBuffer: buf })).value;
+  }
+  function status(key, kind) { st.statusKey = key; st.statusKind = kind; showStatus(); }
+  function showStatus() { const s = $('#status'); s.textContent = st.statusKey ? T()[st.statusKey] : ''; s.className = 'status ' + (st.statusKind || ''); }
+  function useText(text) {
+    if (!text || text.replace(/\s/g, '').length < 20) { status('readEmpty', 'warn'); if (!st.profile) setProfile({ major: 'other', years: 0, skills: [] }); return; }
+    setProfile(M.parseCv(text, D)); status('readOk', 'ok');
+  }
+  async function onFile(f) {
+    if (!f) return;
+    $('#fileName').textContent = f.name;
+    status('reading', '');
+    try {
+      const buf = await f.arrayBuffer();
+      const name = f.name.toLowerCase();
+      let text = '';
+      if (name.endsWith('.pdf')) text = await pdfText(buf);
+      else if (name.endsWith('.docx')) text = await docxText(buf);
+      else text = new TextDecoder().decode(buf);
+      useText(text);
+    } catch (e) { status('readFail', 'warn'); if (!st.profile) setProfile({ major: 'other', years: 0, skills: [] }); }
+  }
+  function setProfile(p) { if (!st.profile) st.tab = 'fit'; st.profile = p; renderAll(); }
+
+  // ---------- profile editor ----------
+  function renderProfile() {
+    const box = $('#profile'); box.hidden = !st.profile; if (!st.profile) return;
+    const p = st.profile, t = T();
+    const sel = $('#majorSel'); sel.replaceChildren(...D.majors.map((m) => new Option(L(m), m.id)));
+    sel.value = p.major;
+    $('#yearsIn').value = p.years;
+    const chips = $('#skillChips'); chips.replaceChildren();
+    D.skills.forEach((s) => {
+      const on = p.skills.indexOf(s.id) !== -1;
+      const b = el('button', 'chip' + (on ? ' on' : ''), L(s)); b.type = 'button'; b.setAttribute('aria-pressed', on);
+      b.onclick = () => { p.skills = on ? p.skills.filter((x) => x !== s.id) : p.skills.concat(s.id); renderAll(); };
+      chips.appendChild(b);
+    });
+  }
+
+  // ---------- target job ----------
+  function renderPicker() {
+    const list = $('#jobList'); list.replaceChildren();
+    const q = M.norm(st.q).trim();
+    D.jobs.filter((j) => !q || M.norm(j.ar + ' ' + j.en + ' ' + j.org_ar + ' ' + j.org_en).indexOf(q) !== -1).forEach((j) => {
+      const b = el('button', 'jobPick' + (st.jobId === j.id ? ' on' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', st.jobId === j.id);
+      b.appendChild(el('span', 'jt', jobTitle(j)));
+      b.appendChild(el('span', 'jo', jobOrg(j)));
+      b.onclick = () => { st.jobId = j.id; renderAll(); go('gap'); };
+      list.appendChild(b);
+    });
+  }
+
+  function reqRow(r, p) {
+    const t = T(); const row = el('div', 'req');
+    const head = el('div', 'reqHead');
+    head.appendChild(el('strong', null, r.kind === 'major' ? t.reqMajor : r.kind === 'exp' ? t.reqExp : skillName(r.need)));
+    head.appendChild(el('span', 'pill ' + (r.met ? 'good' : 'bad'), r.met ? t.met : t.notMet));
+    row.appendChild(head);
+    const g = el('div', 'reqGrid');
+    const need = r.kind === 'major' ? join(r.need.map(majorName)) : r.kind === 'exp' ? t.expN(r.need) : skillName(r.need);
+    const have = r.kind === 'major' ? majorName(p.major) : r.kind === 'exp' ? t.yearsShort(p.years) : (r.met ? skillName(r.need) : t.none);
+    const a = el('div'); a.appendChild(el('span', 'lbl', t.needs)); a.appendChild(el('span', null, need));
+    const b = el('div'); b.appendChild(el('span', 'lbl', t.youHave)); b.appendChild(el('span', null, have));
+    g.append(a, b); row.appendChild(g);
+    return row;
+  }
+  function advice(r, p) {
+    const t = T();
+    if (r.kind === 'major') return [t.reqMajor, t.adviceMajor(join(r.need.map(majorName)))];
+    if (r.kind === 'exp') return [t.reqExp, t.adviceExp(r.need, t.yearsShort(p.years))];
+    const a = I.advice[r.need]; return [skillName(r.need), a ? a[st.lang] : ''];
+  }
+  function renderGap() {
+    const box = $('#gapBody'); box.replaceChildren(); const t = T();
+    if (!st.profile) { box.appendChild(el('p', 'muted', t.needCv)); const b = el('button', 'btn sec', t.navCv); b.type = 'button'; b.onclick = () => go('cv'); box.appendChild(b); return; }
+    const j = D.jobs.find((x) => x.id === st.jobId);
+    if (!j) { box.appendChild(el('p', 'muted', t.pickFirst)); const b = el('button', 'btn sec', t.toPick); b.type = 'button'; b.onclick = () => go('target'); box.appendChild(b); return; }
+    const e = M.evaluate(j, st.profile);
+    const head = el('div', 'gapHead');
+    head.appendChild(el('h3', null, jobTitle(j)));
+    head.appendChild(el('span', 'muted', `${jobOrg(j)} · ${salary(j)}`));
+    box.appendChild(head);
+    if (!e.stated) { box.appendChild(el('p', 'note', t.noReqs)); return; }
+    box.appendChild(el('p', 'summary ' + (e.missing ? 'bad' : 'good'), t.summary(e.stated, e.missing)));
+    const card = el('div', 'card reqs'); e.reqs.forEach((r) => card.appendChild(reqRow(r, st.profile))); box.appendChild(card);
+    const miss = e.reqs.filter((r) => !r.met);
+    if (!miss.length) { box.appendChild(el('p', 'note good', t.allMet)); return; }
+    box.appendChild(el('h4', null, t.howTo));
+    miss.forEach((r) => { const [h, txt] = advice(r, st.profile); const d = el('div', 'tip'); d.appendChild(el('strong', null, h)); d.appendChild(el('span', null, txt)); box.appendChild(d); });
+  }
+
+  // ---------- matching jobs ----------
+  function renderJobs() {
+    const t = T(); const tabs = $('#tabs'); tabs.replaceChildren(); const list = $('#jobs'); list.replaceChildren();
+    const p = st.profile;
+    $('#majorFilterWrap').hidden = st.tab !== 'all';
+    const mf = $('#majorFilter');
+    mf.replaceChildren(new Option(t.anyMajor, ''), ...D.majors.filter((m) => m.id !== 'other').map((m) => new Option(L(m), m.id)));
+    mf.value = st.majorFilter;
+    const ev = D.jobs.map((j) => ({ j, e: p ? M.evaluate(j, p) : null }));
+    const keys = p ? ['fit', 'one', 'more', 'all'] : ['all'];
+    if (!p) st.tab = 'all';
+    keys.forEach((k) => {
+      const n = k === 'all' ? ev.length : ev.filter((x) => x.e.tier === k).length;
+      const b = el('button', 'tab' + (st.tab === k ? ' on' : ''), `${t.tabs[k]} (${n})`); b.type = 'button';
+      b.setAttribute('aria-pressed', st.tab === k);
+      b.onclick = () => { st.tab = k; renderJobs(); };
+      tabs.appendChild(b);
+    });
+    let rows = st.tab === 'all' ? ev : ev.filter((x) => x.e.tier === st.tab);
+    if (st.tab === 'all' && st.majorFilter) rows = rows.filter((x) => x.j.majors.indexOf(st.majorFilter) !== -1 || !x.j.majors.length);
+    $('#jobCount').textContent = t.count(rows.length);
+    rows.forEach(({ j, e }) => {
+      const c = el('article', 'card job');
+      const top = el('div', 'jobTop'); top.appendChild(el('h4', null, jobTitle(j)));
+      if (e) top.appendChild(el('span', 'pill ' + (e.tier === 'fit' ? 'good' : e.tier === 'one' ? 'mid' : 'bad'), t.tabs[e.tier]));
+      c.appendChild(top);
+      c.appendChild(el('span', 'muted', `${jobOrg(j)} · ${salary(j)}`));
+      const facts = el('div', 'facts');
+      facts.appendChild(el('span', 'tag', j.majors.length ? join(j.majors.map(majorName)) : t.anyMajorReq));
+      facts.appendChild(el('span', 'tag', j.exp ? t.expN(j.exp) : t.noExp));
+      j.skills.forEach((s) => facts.appendChild(el('span', 'tag', skillName(s))));
+      c.appendChild(facts);
+      if (e) {
+        const miss = e.reqs.filter((r) => !r.met).map((r) => r.kind === 'major' ? t.reqMajor : r.kind === 'exp' ? t.expN(r.need) : skillName(r.need));
+        if (miss.length) c.appendChild(el('span', 'why bad', `${t.missing}: ${miss.join('، ')}`));
+        else if (!e.stated) c.appendChild(el('span', 'why muted', t.unstated));
+      }
+      const more = el('button', 'link', t.gapTitle); more.type = 'button';
+      more.onclick = () => { st.jobId = j.id; renderAll(); go('gap'); };
+      if (p) c.appendChild(more);
+      c.appendChild(el('span', 'src', `${t.src}: ${j.src}`));
+      list.appendChild(c);
+    });
+  }
+
+  // ---------- screens ----------
+  const SCREENS = { cv: 'cv', target: 'target', gap: 'gap', jobs: 'jobs-screen' };
+  function go(name) { if (location.hash === '#' + name) show(); else location.hash = name; }
+  function show() {
+    const name = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'cv';
+    Object.entries(SCREENS).forEach(([k, id]) => document.getElementById(id).classList.toggle('on', k === name));
+    document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === name; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $('#toJobs').hidden = !st.profile || !st.jobId;
+    window.scrollTo(0, 0);
+  }
+
+  function renderAll() { renderProfile(); renderPicker(); renderGap(); renderJobs(); $('#toJobs').hidden = !st.profile || !st.jobId; }
+
+  // ---------- events ----------
+  $('#langBtn').onclick = () => { st.lang = st.lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('fajwa-lang', st.lang); } catch (e) {} applyLang(); };
+  $('#file').onchange = (e) => onFile(e.target.files[0]);
+  $('#readBtn').onclick = () => useText($('#paste').value);
+  $('#manualBtn').onclick = () => { if (!st.profile) setProfile({ major: 'other', years: 0, skills: [] }); $('#profile').scrollIntoView({ block: 'start' }); };
+  $('#toTarget').onclick = () => go('target');
+  $('#toJobs').onclick = () => go('jobs');
+  window.addEventListener('hashchange', show);
+  $('#majorSel').onchange = (e) => { st.profile.major = e.target.value; renderAll(); };
+  $('#yearsIn').oninput = (e) => { st.profile.years = Math.max(0, Math.min(40, parseInt(e.target.value, 10) || 0)); renderPicker(); renderGap(); renderJobs(); };
+  $('#q').oninput = (e) => { st.q = e.target.value; renderPicker(); };
+  $('#majorFilter').onchange = (e) => { st.majorFilter = e.target.value; renderJobs(); };
+  applyLang();
+  show();
+})();
+
+</script>
+</body>
+</html>
